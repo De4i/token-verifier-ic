@@ -31,8 +31,8 @@ publishes, and store a verdict under the Equivalence Principle.
 ## Live deployment
 
 - Network: GenLayer Studio (chain 61999)
-- Contract address: TO_FILL_AFTER_DEPLOY
-- Deploy transaction: TO_FILL_AFTER_DEPLOY
+- Contract address: `0xBe6C0Fd041Cf702d9f5B1Ab75E124f4e3568B70c` (explorer: https://explorer-studio.genlayer.com/address/0xBe6C0Fd041Cf702d9f5B1Ab75E124f4e3568B70c)
+- Deploy transaction: `0x0e1c3555da56f59cd451fe5393568b5a800b93aa99476127b52796787215dc42`
 
 ## End-to-end demo cases
 
@@ -42,12 +42,12 @@ any real project:
 
 1. **Verified**: launching wallet is the agent wallet, evidence
    `evidence/verified.html` publishes that wallet.
-   Request tx: TO_FILL_AFTER_DEPLOY. Resolve tx: TO_FILL_AFTER_DEPLOY.
+   Request tx: `0x362786628d64f7190ff0132da2ee2a4daa506d8292a8b76d19e2ff90aa61c26b`. Resolve tx: `0x53e69a0352a5d0307e3880bb35c3f637a9cc77a3946db5396f91f88becc9700f`. Verdict stored on-chain: **verified**.
 2. **Mismatch**: same launching wallet, evidence
    `evidence/mismatch.html` publishes a different wallet.
-   Request tx: TO_FILL_AFTER_DEPLOY. Resolve tx: TO_FILL_AFTER_DEPLOY.
+   Request tx: `0xc9de533aed1297e3878161f217a5c1a399fae59fbe807b264686a069c5c2c65f`. Resolve tx: `0x060fd38f193920fdd25b585855b8204380f81d21889b385f8764fac558c1f00b`. Verdict stored on-chain: **mismatch**.
 3. **Undetermined**: evidence URL on an `.invalid` host, unreachable.
-   Request tx: TO_FILL_AFTER_DEPLOY. Resolve tx: TO_FILL_AFTER_DEPLOY.
+   Request tx: `0x1797749bf188ec472ab01a00a9ebd505017c12045f4c4a91a8499c1a63c178bb`. Resolve tx: `0xbf492a3286fc9e34f94675527b73935ae44698ca497bce35e0b16e08c0352365`. Verdict stored on-chain: **undetermined**.
 
 ## Limits, stated openly
 
