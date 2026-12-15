@@ -38,16 +38,32 @@ publishes, and store a verdict under the Equivalence Principle.
 
 Run against the deployed contract on Studio 61999, against this repo's
 own evidence pages so every verdict is reproducible without accusing
-any real project:
+any real project. The demo binds each case to the verification ID
+returned by its own finalized `request_verification` transaction
+(parsed from the leader receipt in `scripts/demo.mjs`), never to the
+global `verification_count`, so a concurrent caller cannot make the
+demo resolve or report someone else's record. Before resolving, it
+also checks the record at that ID matches its own request inputs.
 
-1. **Verified**: launching wallet is the agent wallet, evidence
+Latest run, 2026-12-15 (IDs 3, 4, 5):
+
+1. **Verified** (ID 3): launching wallet is the agent wallet, evidence
    `evidence/verified.html` publishes that wallet.
-   Request tx: `0x362786628d64f7190ff0132da2ee2a4daa506d8292a8b76d19e2ff90aa61c26b`. Resolve tx: `0x53e69a0352a5d0307e3880bb35c3f637a9cc77a3946db5396f91f88becc9700f`. Verdict stored on-chain: **verified**.
-2. **Mismatch**: same launching wallet, evidence
+   Request tx: `0xcffdc2d9e7f0403f961a8f8264c0ca88d0447702a256189dc2ede522e58ab23d`. Resolve tx: `0xe35f9ea1e8fb5b8dd93786d197c7d177782e1bcf64dc9dbd2fd0bdd67e7d45b6`. Verdict stored on-chain: **verified**.
+2. **Mismatch** (ID 4): same launching wallet, evidence
    `evidence/mismatch.html` publishes a different wallet.
-   Request tx: `0xc9de533aed1297e3878161f217a5c1a399fae59fbe807b264686a069c5c2c65f`. Resolve tx: `0x060fd38f193920fdd25b585855b8204380f81d21889b385f8764fac558c1f00b`. Verdict stored on-chain: **mismatch**.
-3. **Undetermined**: evidence URL on an `.invalid` host, unreachable.
-   Request tx: `0x1797749bf188ec472ab01a00a9ebd505017c12045f4c4a91a8499c1a63c178bb`. Resolve tx: `0xbf492a3286fc9e34f94675527b73935ae44698ca497bce35e0b16e08c0352365`. Verdict stored on-chain: **undetermined**.
+   Request tx: `0x648c27c5afac154edd70923388bd29bd11609de76a018f32921de861d3483140`. Resolve tx: `0x7eb8cc9b8799ddf305f8101fd5d34900a9124aa03164dfc70889d04e74ed574b`. Verdict stored on-chain: **mismatch**.
+3. **Undetermined** (ID 5): evidence URL on an `.invalid` host, unreachable.
+   Request tx: `0x71cb3f9cd0c87fc998e68a0bd3f8aa68b00365aa4d082800cb69ddb2e8cb7698`. Resolve tx: `0x6e0d8017269f40f7a7476e258040bba21216def844628345ff1ed4a6d98ec830`. Verdict stored on-chain: **undetermined**.
+
+First run, 2026-12-13 (IDs 0, 1, 2): request txs
+`0x362786628d64f7190ff0132da2ee2a4daa506d8292a8b76d19e2ff90aa61c26b`,
+`0xc9de533aed1297e3878161f217a5c1a399fae59fbe807b264686a069c5c2c65f`,
+`0x1797749bf188ec472ab01a00a9ebd505017c12045f4c4a91a8499c1a63c178bb`;
+resolve txs
+`0x53e69a0352a5d0307e3880bb35c3f637a9cc77a3946db5396f91f88becc9700f`,
+`0x060fd38f193920fdd25b585855b8204380f81d21889b385f8764fac558c1f00b`,
+`0xbf492a3286fc9e34f94675527b73935ae44698ca497bce35e0b16e08c0352365`.
 
 ## Limits, stated openly
 
