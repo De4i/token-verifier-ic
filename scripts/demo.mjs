@@ -161,6 +161,24 @@ const CASES = [
   },
 ];
 
+// The verification ID must come from our own finalized request transaction,
+// never from the global verification_count: another caller can open a request
+// between our request finalizing and a count read, and count-1 would then
+// resolve and report that caller's record instead of ours.
+function extractReturnedId(tx) {
+  const receipts = tx?.consensus_data?.leader_receipt;
+  if (Array.isArray(receipts)) {
+    for (const r of receipts) {
+      const payload = r?.result?.payload;
+      if (r?.result?.status === "return" && payload && payload.readable != null) {
+        const id = Number(payload.readable);
+        if (Number.isInteger(id) && id >= 0) return id;
+      }
+    }
+  }
+  return null;
+}
+
 async function runCases(address) {
   const results = [];
   for (const c of CASES) {
@@ -169,9 +187,24 @@ async function runCases(address) {
       c.launching_wallet,
       c.evidence_url,
     ]);
-    const countAfter = await client.readContract({ address, functionName: "verification_count", args: [] });
-    const id = Number(countAfter) - 1;
-    log({ step: "verification_requested", name: c.name, verification_id: id, tx_hash: created.hash });
+    const id = extractReturnedId(created.tx);
+    if (id === null) {
+      throw new Error(
+        `request_verification return ID not found in finalized receipt ${created.hash}; refusing to guess from verification_count`
+      );
+    }
+    // Bind check: the record at our returned ID must be the one we just opened.
+    const opened = await client.readContract({ address, functionName: "get_verification", args: [id] });
+    const rec = JSON.parse(JSON.stringify(opened));
+    if (
+      rec.token_symbol !== c.token_symbol ||
+      String(rec.launching_wallet).toLowerCase() !== c.launching_wallet.toLowerCase() ||
+      rec.evidence_url !== c.evidence_url ||
+      String(rec.requester).toLowerCase() !== account.address.toLowerCase()
+    ) {
+      throw new Error(`record ${id} does not match our request inputs: ${JSON.stringify(rec)}`);
+    }
+    log({ step: "verification_requested", name: c.name, verification_id: id, id_source: "request_tx_return", tx_hash: created.hash });
     const resolved = await writeWithFees(address, "resolve_verification", [id]);
     const verdict = await client.readContract({ address, functionName: "get_verdict", args: [id] });
     const full = await client.readContract({ address, functionName: "get_verification", args: [id] });
@@ -184,6 +217,9 @@ async function runCases(address) {
       verdict: JSON.parse(JSON.stringify(verdict)),
       verification: JSON.parse(JSON.stringify(full)),
     };
+    if (entry.verdict?.verdict !== c.expected || entry.verification?.status !== "resolved") {
+      throw new Error(`case ${c.name} id ${id}: expected ${c.expected}, got ${JSON.stringify(entry.verdict)}`);
+    }
     results.push(entry);
     log({ step: "verification_resolved", ...entry });
   }
